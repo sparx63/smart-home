@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Smart Home Kiosk
+Comment=Fullscreen Smart Home relay UI on the TV
+Exec=/usr/bin/lwrespawn /home/pi/smart-home-kiosk/start-kiosk.sh
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Phase=Application
+OnlyShowIn=LXDE;Labwc;Wayfire;XFCE;
+Categories=Utility;

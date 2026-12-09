@@ -143,48 +143,198 @@ PAGE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Smart Home Relay 1</title>
+<meta name="theme-color" content="#0d1a1c"/>
+<title>Smart Home</title>
 <style>
-  :root { color-scheme: light; --bg:#0f1c17; --panel:#1a2e26; --text:#e8f2ec; --accent:#3dba7a; --muted:#8aa899; }
+  :root {
+    --ink: #e7f2f0;
+    --muted: #9bb5b0;
+    --on: #5ecf9a;
+    --panel: rgba(8, 22, 24, 0.48);
+    --line: rgba(231, 242, 240, 0.12);
+  }
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; font-family: "Segoe UI", system-ui, sans-serif;
-    background: radial-gradient(1200px 600px at 20% -10%, #234836 0%, var(--bg) 55%);
-    color: var(--text); display:grid; place-items:center; padding:24px; }
-  main { width:min(420px,100%); background:color-mix(in srgb, var(--panel) 92%, black);
-    border:1px solid #2f4a3d; border-radius:20px; padding:28px 24px 24px; text-align:center;
-    box-shadow: 0 20px 50px rgba(0,0,0,.35); }
-  h1 { margin:0 0 8px; font-size:1.45rem; letter-spacing:.02em; }
-  p { margin:0 0 22px; color:var(--muted); font-size:.95rem; }
-  .state { font-size:2rem; font-weight:700; margin: 8px 0 22px; color:var(--accent); }
-  .row { display:flex; gap:12px; }
-  button { flex:1; border:0; border-radius:14px; padding:16px 12px; font-size:1.05rem;
-    font-weight:650; cursor:pointer; transition: transform .12s ease, opacity .12s ease; }
-  button:active { transform: scale(.98); }
-  .on { background: var(--accent); color:#062214; }
-  .off { background:#31483d; color:var(--text); }
-  .hint { margin-top:18px; font-size:.8rem; color:var(--muted); }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: Piboto, "Liberation Sans", "Segoe UI", sans-serif;
+    cursor: none;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 85% 65% at 15% 8%, rgba(70, 150, 130, 0.34), transparent 55%),
+      radial-gradient(ellipse 70% 55% at 90% 85%, rgba(40, 90, 110, 0.32), transparent 52%),
+      linear-gradient(160deg, #143038 0%, #0b171a 48%, #081214 100%);
+    display: grid;
+    place-items: center;
+    padding: clamp(16px, 4vw, 48px);
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    mix-blend-mode: soft-light;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  }
+  .glow {
+    position: fixed;
+    width: min(52vw, 640px);
+    height: min(52vw, 640px);
+    border-radius: 50%;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(94,207,154,0.18), transparent 68%);
+    filter: blur(10px);
+    transition: background 0.6s ease, opacity 0.6s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body.is-on .glow {
+    background: radial-gradient(circle, rgba(94,207,154,0.36), transparent 68%);
+  }
+  body.is-off .glow {
+    background: radial-gradient(circle, rgba(70,110,120,0.18), transparent 68%);
+    opacity: 0.75;
+  }
+  .stage {
+    position: relative;
+    z-index: 1;
+    width: min(920px, 100%);
+    text-align: center;
+    padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 40px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    animation: rise 0.7s ease both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .brand {
+    font-family: Piboto, "Liberation Sans", sans-serif;
+    font-size: clamp(2.5rem, 7vw, 4.8rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin: 0;
+    line-height: 1.05;
+  }
+  .tag {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 2.2vw, 1.35rem);
+    font-weight: 400;
+  }
+  .state-wrap { margin: clamp(28px, 5vw, 48px) 0 clamp(24px, 4vw, 40px); }
+  .label {
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .state {
+    font-size: clamp(3.2rem, 10vw, 6.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    transition: color 0.35s ease;
+  }
+  .state.on { color: var(--on); text-shadow: 0 0 36px rgba(94,207,154,0.35); }
+  .state.off { color: #d5e4e1; }
+  .state.unknown { color: var(--muted); }
+  .row {
+    display: flex;
+    gap: clamp(14px, 2.5vw, 24px);
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  button {
+    flex: 1 1 220px;
+    max-width: 360px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(22px, 3.5vw, 34px) 20px;
+    font-family: inherit;
+    font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    cursor: none;
+    transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  button:active { transform: scale(0.98); }
+  .on-btn {
+    background: linear-gradient(180deg, #6fdba8, #3fad7a);
+    color: #052216;
+    box-shadow: 0 12px 30px rgba(63, 173, 122, 0.28);
+  }
+  .off-btn {
+    background: rgba(231,242,240,0.08);
+    color: var(--ink);
+  }
+  .hint {
+    margin: clamp(22px, 3vw, 34px) 0 0;
+    color: var(--muted);
+    font-size: clamp(0.85rem, 1.6vw, 1rem);
+  }
+  .dot {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    margin-right: 0.45em;
+    vertical-align: 0.08em;
+    background: currentColor;
+    box-shadow: 0 0 16px currentColor;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Smart Home Relay 1</h1>
-  <p>Phone / web MQTT toggle (Pi Mosquitto)</p>
-  <div class="state" id="state">…</div>
-  <div class="row">
-    <button class="on" onclick="set('ON')">ON</button>
-    <button class="off" onclick="set('OFF')">OFF</button>
+<div class="glow" aria-hidden="true"></div>
+<div class="stage">
+  <h1 class="brand">Smart Home</h1>
+  <p class="tag">Relay 1 · living room control</p>
+  <div class="state-wrap">
+    <span class="label">Status</span>
+    <div class="state unknown" id="state"><span class="dot"></span>…</div>
   </div>
-  <p class="hint">Same LAN as Pi · refreshes every 2s</p>
-</main>
+  <div class="row">
+    <button class="on-btn" onclick="set('ON')">ON</button>
+    <button class="off-btn" onclick="set('OFF')">OFF</button>
+  </div>
+  <p class="hint">TV kiosk · same LAN · live MQTT</p>
+</div>
 <script>
+function paint(v){
+  const el = document.getElementById('state');
+  const body = document.body;
+  const val = (v || 'UNKNOWN').toUpperCase();
+  el.className = 'state ' + (val === 'ON' ? 'on' : val === 'OFF' ? 'off' : 'unknown');
+  el.innerHTML = '<span class="dot"></span>' + val;
+  body.classList.toggle('is-on', val === 'ON');
+  body.classList.toggle('is-off', val === 'OFF');
+}
 async function refresh(){
   try{
     const r = await fetch('/api/state');
     const j = await r.json();
-    document.getElementById('state').textContent = j.state || 'UNKNOWN';
-  }catch(e){ document.getElementById('state').textContent = 'ERR'; }
+    paint(j.state || 'UNKNOWN');
+  }catch(e){ paint('ERR'); }
 }
 async function set(v){
+  paint(v);
   await fetch('/api/set?state='+encodeURIComponent(v), {method:'POST'});
   setTimeout(refresh, 400);
 }

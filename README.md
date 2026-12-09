@@ -66,8 +66,9 @@ flowchart LR
 | Mosquitto | System package; LAN listener kept in `/etc/mosquitto/conf.d/open.conf` |
 | Home Assistant | Docker `ghcr.io/home-assistant/home-assistant:stable`, `--network=host`, config `/home/pi/homeassistant`, restart `unless-stopped` |
 | Quick toggle | systemd `relay-web-toggle.service` → `scripts/relay_web_toggle.py` |
+| TV kiosk | Chromium fullscreen → `http://127.0.0.1:8080/` at login (`kiosk/`; autostart `~/.config/autostart/smart-home-kiosk.desktop`) |
 | Voice (harshu) | systemd `harshu-voice.service` → `/home/pi/harshu-voice/` (Vosk offline; needs USB mic) |
-| Relay TTS | systemd `relay-tts.service` → `/home/pi/relay-tts/` (HDMI “IN 1 is on/off” on state change) |
+| Relay TTS | systemd `relay-tts.service` → `/home/pi/relay-tts/` (HDMI1 “IN 1 is on/off” on state change) |
 | Setup helper | `scripts/ha_setup.sh` (onboarding + MQTT flow; already run once) |
 
 ### MQTT topics
@@ -330,7 +331,17 @@ Independent service: on `smarthome/relay1/state` change → speaks **“IN 1 is 
 | Service | `relay-tts` (`sudo systemctl restart\|status relay-tts`) |
 | Runtime | `/home/pi/relay-tts/` |
 | Phrases | ON → “IN 1 is on”; OFF → “IN 1 is off” |
-| Audio | Piper `en_US-amy-medium` (not Siri) + `aplay` on `plughw:CARD=vc4hdmi0,DEV=0` |
+| Audio | Piper `en_US-amy-medium` + `aplay` on `plughw:CARD=vc4hdmi1,DEV=0` |
+
+### TV kiosk (visual UI on HDMI)
+
+At graphical login (labwc / Wayland), Chromium opens fullscreen on the TV with the polished **Smart Home** page (no HA login). Docs: [`kiosk/README.md`](kiosk/).
+
+| Item | Detail |
+|------|--------|
+| URL shown | `http://127.0.0.1:8080/` |
+| Autostart | `~/.config/autostart/smart-home-kiosk.desktop` → `lwrespawn` + `~/smart-home-kiosk/start-kiosk.sh` |
+| Disable | `rm ~/.config/autostart/smart-home-kiosk.desktop` then `pkill -f 'chromium.*127.0.0.1:8080'` |
 
 ---
 
