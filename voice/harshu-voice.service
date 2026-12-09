@@ -1,0 +1,19 @@
+[Unit]
+Description=Harshu offline voice control (wake → HDMI beep → MQTT relay)
+After=network-online.target sound.target mosquitto.service
+Wants=network-online.target mosquitto.service
+
+[Service]
+Type=simple
+User=pi
+Group=audio
+WorkingDirectory=/home/pi/harshu-voice
+ExecStart=/home/pi/harshu-voice/venv/bin/python /home/pi/harshu-voice/harshu_voice.py --config /home/pi/harshu-voice/config.yaml
+Restart=on-failure
+RestartSec=10
+# PipeWire / ALSA session for user pi when started as system service
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=PIPEWIRE_RUNTIME_DIR=/run/user/1000
+
+[Install]
+WantedBy=multi-user.target

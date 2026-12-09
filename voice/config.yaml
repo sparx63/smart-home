@@ -1,0 +1,42 @@
+# harshu-voice — edit devices here without touching code
+
+mqtt:
+  host: "127.0.0.1"
+  port: 1883
+  topic: "smarthome/relay1/set"
+
+# ALSA playback for wake / confirm beeps (TV HDMI)
+# Card 0 = vc4-hdmi-0 (first HDMI). Use "plughw:0,0" if raw hw fails.
+playback_device: "plughw:CARD=vc4hdmi0,DEV=0"
+
+# ALSA capture for earphone / USB headset mic.
+# Leave empty to auto-pick the first capture device from `arecord -l`.
+# Examples after plugging a USB headset:
+#   "plughw:CARD=Device,DEV=0"
+#   "plughw:1,0"
+capture_device: ""
+
+sample_rate: 16000
+command_listen_seconds: 4.0
+
+# Wake phrases matched as substrings of Vosk partial/final text (lowercase).
+# Vosk often mis-hears "harry" — add phonetic guesses as you observe them.
+wake_phrases:
+  - "harry"
+  - "hairy"
+  - "hari"
+  - "herry"
+  - "hurry"
+  - "har ry"
+  - "ha ry"
+
+# Relatively quiet continuous listen; raise if false wakes are common
+wake_partial_min_chars: 4
+
+confirm_beeps: true
+
+# Path to Vosk model directory (small English model recommended on Pi 4)
+vosk_model: "model"
+
+# Beep WAV (generated on first run if missing)
+beep_wav: "beep.wav"

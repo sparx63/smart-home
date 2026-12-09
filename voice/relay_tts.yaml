@@ -1,0 +1,29 @@
+# relay-tts — speak relay ON/OFF on TV HDMI
+# Voice: Piper neural TTS (not Apple Siri — proprietary / unavailable on Pi)
+
+mqtt:
+  host: "127.0.0.1"
+  port: 1883
+  state_topic: "smarthome/relay1/state"
+  set_topic: "smarthome/relay1/set"
+
+# Same HDMI device as harshu-voice beeps
+playback_device: "plughw:CARD=vc4hdmi0,DEV=0"
+
+# Ignore rapid duplicate ON/OFF within this window (seconds)
+debounce_seconds: 1.5
+
+# Primary: piper (neural). Fallback engines: espeak-ng, pico2wave
+tts_engine: "piper"
+
+piper_bin: "/home/pi/relay-tts/bin/piper"
+piper_model: "/home/pi/relay-tts/models/en_US-amy-medium.onnx"
+# Compat JSON strips Piper 1.5 multi-codepoint phonemes for the 2023.11 binary
+piper_config: "/home/pi/relay-tts/models/en_US-amy-medium.compat.onnx.json"
+# >1.0 = slower / clearer speech
+piper_length_scale: 1.2
+
+# Legacy espeak-ng settings (only if tts_engine is espeak-ng)
+espeak_voice: "en+f3"
+espeak_speed: 130
+espeak_pitch: 55

@@ -1,0 +1,17 @@
+# Local Wi-Fi / MQTT secrets — never commit
+firmware/**/secrets.h
+**/secrets.h
+.env
+.env.*
+LOGIN.txt
+*credentials*
+*password*
+*.pem
+*.key
+
+# Python / build artifacts
+__pycache__/
+*.py[cod]
+.pio/
+.vscode/
+*.pyc

@@ -1,0 +1,18 @@
+[Unit]
+Description=Relay MQTT state → HDMI TTS (IN 1 is on / off)
+After=network-online.target sound.target mosquitto.service
+Wants=network-online.target mosquitto.service
+
+[Service]
+Type=simple
+User=pi
+Group=audio
+WorkingDirectory=/home/pi/relay-tts
+ExecStart=/usr/bin/python3 /home/pi/relay-tts/relay_tts.py --config /home/pi/relay-tts/relay_tts.yaml
+Restart=on-failure
+RestartSec=5
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=PIPEWIRE_RUNTIME_DIR=/run/user/1000
+
+[Install]
+WantedBy=multi-user.target
